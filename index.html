@@ -1,22 +1,401 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<div id="fw">
+<style>
+  #fw, #fw * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  #fw {
+    --petrol:#0b4f5c; --slate:#3e5c6b; --turq:#2ec4c6; --aqua:#9fe8f2; --ice:#f5feff;
+    width:100%; height: 100vh;
+    background:linear-gradient(180deg,#0f6b78 0%,#0b4f5c 38%,#073843 70%,#04242d 100%);
+    color:var(--ice); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    position:relative; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y;
+  }
+  
+  #fw::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(159,232,242,.45) 0%,transparent 62%);pointer-events:none;z-index:0;}
+  #fw::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-conic-gradient(from 168deg at 50% -8%,rgba(159,232,242,.11) 0 3deg,transparent 3deg 9deg);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 65%);mask-image:linear-gradient(to bottom,#000,transparent 65%);}
+  #fw .waves{position:fixed;left:0;right:0;bottom:0;width:100%;height:26%;z-index:0;pointer-events:none;opacity:.8;}
+  #fw .bub{position:fixed;bottom:-60px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.45),rgba(159,232,242,.08) 50%,rgba(46,196,198,.18) 100%);border:1px solid rgba(159,232,242,.35);animation:fwrise linear infinite;}
+  @keyframes fwrise{from{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}90%{opacity:1}to{transform:translateY(-115vh) translateX(18px);opacity:0}}
+  
+  #fw .fw-wrap {
+    position: relative; z-index: 1; min-height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(15px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(15px, env(safe-area-inset-left));
+    width: 100%;
+  }
 
-    <!-- важно для iPhone safe-area -->
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+  #fw h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,7vw,34px);font-weight:700;text-transform:uppercase;text-align:center;letter-spacing:2px;margin-bottom:clamp(15px,4vh,30px);color:var(--ice);line-height:1.1;flex-shrink:0;}
+  #fw h1 span{background:linear-gradient(to right,#2ec4c6,#f5feff,#9fe8f2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;font-size:clamp(30px,8vw,40px);letter-spacing:4px;margin-top:4px;}
+  
+  #fw .stage{position:relative;width:100%;max-width:min(360px,86vw,50vh);aspect-ratio:1;margin-bottom:clamp(20px,5vh,35px);border-radius:50%;box-shadow:0 16px 45px rgba(0,0,0,.5),0 0 40px rgba(46,196,198,.25);flex-shrink:0;}
+  #fw .rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#f5feff,#9fe8f2,#2ec4c6,#e9fdff,#7adce3,#2ec4c6,#f5feff);box-shadow:inset 0 0 10px rgba(11,79,92,.25);}
+  #fw .rotor{position:absolute;inset:clamp(6px,1.5vw,10px);border-radius:50%;overflow:hidden;transition:transform 5.5s cubic-bezier(.12,.67,.1,1);will-change:transform;background:#0b4f5c;}
+  #fw .rotor svg { width: 100%; height: 100%; display: block; }
+  #fw .lb{position:absolute;inset:0;pointer-events:none;}
+  #fw .lb span{position:absolute;top:4.5%;left:50%;height:37%;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;text-align:center;font-size:clamp(6px,1.8vw,8.5px);font-weight:700;line-height:1.1;letter-spacing:.2px;white-space:nowrap;}
+  #fw .lb span.dim{top:10.5%;height:31%;opacity:.55;}
+  #fw .lk{position:absolute;top:2.2%;left:50%;transform:translateX(-50%);font-size:clamp(8px,2.2vw,10px);line-height:1;z-index:2;font-style:normal;}
+  
+  #fw .lock{font-size:clamp(11px,2.8vw,12.5px);font-weight:600;color:var(--aqua);opacity:.85;text-align:center;margin-top:6px;flex-shrink:0;line-height:1.4;}
+  #fw .pointer{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid var(--petrol);filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));}
+  #fw .hub{position:absolute;top:50%;left:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;z-index:4;background:radial-gradient(circle at 30% 30%,#fff 0%,#c9f3f8 25%,#2ec4c6 80%,#0b4f5c 100%);box-shadow:0 0 0 4px #fff,0 4px 15px rgba(11,79,92,.4);display:flex;align-items:center;justify-content:center;font-size:clamp(13px,3.6vw,18px);color:var(--petrol);font-weight:800;font-family:Georgia,"Times New Roman",serif;letter-spacing:1px;}
+  
+  #fw .spin{background:linear-gradient(180deg,#34d0d2,#16a0a6);color:#03262c;border:2px solid var(--aqua);padding:clamp(14px,3vh,18px) clamp(30px,10vw,50px);font-size:clamp(16px,4vw,18px);font-weight:800;font-family:inherit;letter-spacing:1px;text-transform:uppercase;border-radius:40px;box-shadow:0 8px 25px rgba(0,0,0,.35);cursor:pointer;transition:all .2s ease;width:100%;max-width:300px;touch-action:manipulation;flex-shrink:0;}
+  #fw .spin:active:not(:disabled){transform:translateY(2px) scale(.98);}
+  #fw .spin:disabled{opacity:.55;box-shadow:none;cursor:default;background:var(--slate);border-color:#6f8b96;color:#dcecef;}
+  
+  #fw .hint{font-size:clamp(12px,3vw,14px);font-weight:600;color:var(--aqua);text-align:center;min-height:20px;margin-top:15px;flex-shrink:0;}
+  #fw .list{font-size:13px;font-weight:600;color:var(--ice);text-align:center;margin-top:8px;line-height:1.5;max-height:25vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding: 4px 10px;width: 100%;max-width: 340px;}
+  #fw #fwSend{margin-top:14px;margin-bottom:20px;display:none;}
+  
+  #fw .modal{position:fixed;inset:0;background:rgba(11,79,92,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));z-index:100;}
+  #fw .card{margin:auto;background:rgba(245,254,255,.96);border:2px solid var(--turq);border-radius:24px;padding:clamp(24px,6vw,40px) clamp(20px,5vw,30px);width:100%;max-width:340px;text-align:center;animation:fwpop .4s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 20px 50px rgba(0,0,0,.3);}
+  @keyframes fwpop{from{transform:scale(.8) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  #fw .card h2{margin-bottom:12px;color:var(--petrol);font-family:Georgia,"Times New Roman",serif;font-size:clamp(20px,5vw,26px);}
+  #fw .card .prize{font-size:clamp(18px,4.5vw,22px);font-weight:800;margin:15px 0;color:#0a8f96;line-height:1.3;}
+  #fw .card p{margin-bottom:24px;line-height:1.5;color:var(--slate);font-size:clamp(14px,3.5vw,15px);}
+  #fw .card .spin{width:100%;padding:16px;font-size:clamp(15px,4vw,16px);}
+</style>
 
-    <title>Fortune Wheel</title>
+  <svg class="waves" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 Q50 10 100 40 T200 40 T300 40 T400 40 V100 H0Z" fill="#9fe8f2"/>
+    <path d="M0 60 Q50 35 100 60 T200 60 T300 60 T400 60 V100 H0Z" fill="#2ec4c6" opacity=".7"/>
+  </svg>
 
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  </head> <body>
-    <!-- важно: root, а не app -->
-    <div id="root"></div>
+  <div class="fw-wrap">
+    <h1>Колесо <span>Фортуны</span></h1>
 
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
+    <div class="stage">
+      <div class="rim"></div>
+      <div class="pointer"></div>
+      <div class="rotor" id="fwRotor"></div>
+      <div class="hub">BW</div>
+    </div>
+
+    <button class="spin" id="fwSpin">Крутить</button>
+    <div class="hint" id="fwHint"></div>
+    <div class="lock">
+      ❌ — приз уже разыгран<br>
+      ✅ — ты уже забрала этот приз
+    </div>
+    <div class="list" id="fwList"></div>
+    <button class="spin" id="fwSend">🎁 Забрать призы</button>
+  </div>
+
+  <div class="modal" id="fwModal">
+    <div class="card">
+      <h2 id="fwTitle">Поздравляем!</h2>
+      <div class="prize" id="fwPrize"></div>
+      <p id="fwText"></p>
+      <button class="spin" id="fwClose">Дальше</button>
+    </div>
+  </div>
+
+<script>
+(function() {
+  var script = document.createElement('script');
+  script.src = "https://telegram.org/js/telegram-web-app.js";
+  script.async = true;
+  document.head.appendChild(script);
+})();
+
+(function () {
+  function boot() {
+    var BOT = "BEWATER_CLUB_bot";
+    var PREFIX = "winclub_";
+    var FIRST_IS_COMMON = false;
+
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#0f6b78'); tg.setBackgroundColor('#04242d'); } catch (e) {} }
+
+    var params = new URLSearchParams(window.location.search);
+    var spParam = params.get("s");
+    var sp = parseInt(spParam, 10);
+    var MAX_SPINS = 0;
+    
+    if (!spParam || isNaN(sp)) {
+      MAX_SPINS = 5; // По умолчанию 5 попыток
+    } else {
+      MAX_SPINS = (sp > 0) ? Math.min(sp, 22) : 0;
+    }
+    
+    var lockedStr = params.get("locked");
+    var globalLocked = [];
+    if (lockedStr) {
+      globalLocked = lockedStr.split(',').map(function(n) { return parseInt(n, 10); }).filter(function(n) { return !isNaN(n); });
+    }
+
+    var P = [
+      {l:"Эфир:<br>музыкальность",    full:"Эфир «Музыкальность от А до Я»",              tier:1, weight:30},
+      {l:"Эфир:<br>10 000+",          full:"Эфир «Как набрать 10 000+ подписчиков»",      tier:1, weight:30},
+      {l:"Эфир:<br>набор учеников",   full:"Эфир «Как набрать первых учеников»",          tier:2, weight:15},
+      {l:"Джем<br>3 месяца",          full:"Вход на онлайн-джем BE WATER на 3 месяца",    tier:2, weight:15},
+      {l:"Джем<br>6 месяцев",         full:"Вход на онлайн-джем BE WATER на полгода",     tier:2, weight:15},
+      {l:"Разбор<br>addicted",        full:"Разбор хореографии «addicted»",               tier:1, weight:30},
+      {l:"Разбор<br>let me think",    full:"Разбор хореографии «let me think about it»",  tier:1, weight:30},
+      {l:"Разбор<br>desert sunshine", full:"Разбор хореографии «desert sunshine»",        tier:1, weight:30},
+      {l:"Разбор<br>satisfaction",    full:"Разбор хореографии «satisfaction»",           tier:1, weight:30},
+      {l:"Плейлист<br>космос",        full:"Плейлист космических треков",                 tier:1, weight:30},
+      {l:"Подкаст:<br>рост",          full:"Подкаст «Секрет интенсивного роста»",         tier:1, weight:30},
+      {l:"Подкаст:<br>танцы",         full:"Подкаст «Как внедрить танцы в свою жизнь»",   tier:1, weight:30},
+      {l:"Золотой<br>билет",          full:"Золотой билет: живые классы на год",          club:true, tier:3, weight:0},
+      {l:"Год<br>в клубе",            full:"Год бесплатного доступа к клубу",             club:true, tier:3, weight:0},
+      {l:"3 месяца<br>в клубе",       full:"3 месяца бесплатного доступа к клубу",        club:true, tier:2, weight:3},
+      {l:"1 месяц<br>в клубе",        full:"1 месяц бесплатного доступа к клубу",         club:true, tier:2, weight:4},
+      {l:"1 неделя<br>в клубе",       full:"1 неделя бесплатного доступа к клубу",        club:true, tier:1, weight:8},
+      {l:"Занятие<br>с NASTA",        full:"Индивидуальное онлайн-занятие с NASTA",       club:true, tier:3, weight:2},
+      {l:"Стратегия<br>роста",        full:"Сессия по стратегии роста с NASTA",           club:true, tier:2, weight:4},
+      {l:"Аудит<br>видео",            full:"Аудит твоих танцевальных видео",              club:true, tier:2, weight:5}
+    ];
+
+    for (var d=0; d<6; d++) {
+      P.push({l:"Скидка<br>10%", full:"Скидка 10% на оплату клуба", tier:4, weight:10});
+    }
+    for (var e=0; e<3; e++) {
+      P.push({l:"Пусто", full:"Пусто", tier:5, weight:20});
+    }
+
+    var ORDER = [0,12,1,2,13,3,14,4,5,15,6,16,7,8,17,9,18,10,19,11, 20,26,21,27,22,28,23,24,25];
+    
+    function shuffleArray(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var x = a[i]; a[i] = a[j]; a[j] = x;
+      }
+    }
+    shuffleArray(ORDER);
+
+    var $ = function (id) { return document.getElementById(id); };
+    var rotor = $("fwRotor"), btn = $("fwSpin"), hint = $("fwHint");
+    var ARC = 360 / ORDER.length;
+
+    var COLS = [
+      {bg:"#bff1f7", fg:"#0b4f5c"}, {bg:"#2ec4c6", fg:"#04363d"},
+      {bg:"#f5feff", fg:"#0b4f5c"}, {bg:"#7adce3", fg:"#06363d"}
+    ];
+    var SEQ = [0,1,2,3];
+    var CLUBC = [{bg:"#0b4f5c", fg:"#f5feff"}, {bg:"#3e5c6b", fg:"#f5feff"}];
+    var WON = [{bg:"#3e5c6b", fg:"rgba(245,254,255,.55)"}, {bg:"#4a6d7c", fg:"rgba(245,254,255,.55)"}];
+    var GLOBAL_LOCKED = [{bg:"#261515", fg:"rgba(255,180,180,.5)"}, {bg:"#331c1c", fg:"rgba(255,180,180,.5)"}];
+    var DISCOUNT_COLS = [{bg:"#F5EFEB", fg:"#2F4156"}, {bg:"#C8D9E6", fg:"#2F4156"}];
+    var EMPTY_COLS = [{bg:"#153742", fg:"rgba(159,232,242,.4)"}, {bg:"#1c4550", fg:"rgba(159,232,242,.4)"}];
+
+    var spins = 0, busy = false, rotation = 0, won = [];
+
+    var UID = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+      ? tg.initDataUnsafe.user.id : "anon";
+    var CID = params.get("cid") || "v1";
+    var STORE = "fw_" + BOT + "_" + PREFIX + "_" + UID + "_" + CID;
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORE);
+        if (!raw) return;
+        var st = JSON.parse(raw);
+        if (st && typeof st.spins === "number") spins = Math.max(0, st.spins);
+        if (st && Array.isArray(st.won)) {
+          won = st.won.filter(function (n) { return typeof n === "number" && n >= 0 && n < P.length; })
+                       .filter(function (n, i, arr) { return arr.indexOf(n) === i; });
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE, JSON.stringify({ spins: spins, won: won })); } catch (e) {}
+    }
+
+    loadState();
+
+    function build() {
+      var svgParts = [], html = "", i, ai = 0, ciC = 0, wi = 0, gi = 0, di = 0, ei = 0;
+      var cx = 50, cy = 50, r = 50;
+      
+      for (i = 0; i < ORDER.length; i++) {
+        var idx = ORDER[i];
+        var p = P[idx];
+        var isWon = won.indexOf(idx) >= 0;
+        var isGlobLck = globalLocked.indexOf(idx) >= 0;
+        var isDiscount = (p.tier === 4);
+        var isEmpty = (p.tier === 5);
+        var c;
+        
+        if (isWon)         c = WON[wi++ % 2];
+        else if (isGlobLck) c = GLOBAL_LOCKED[gi++ % 2];
+        else if (p.club)   c = CLUBC[ciC++ % 2];
+        else if (isDiscount) c = DISCOUNT_COLS[di++ % 2];
+        else if (isEmpty)  c = EMPTY_COLS[ei++ % 2];
+        else               c = COLS[SEQ[ai++ % SEQ.length]];
+        
+        var startAngle = i * ARC - 90;
+        var endAngle = (i + 1) * ARC - 90;
+        
+        var rad1 = startAngle * Math.PI / 180;
+        var rad2 = endAngle * Math.PI / 180;
+        
+        var x1 = cx + r * Math.cos(rad1);
+        var y1 = cy + r * Math.sin(rad1);
+        var x2 = cx + r * Math.cos(rad2);
+        var y2 = cy + r * Math.sin(rad2);
+        
+        var largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
+        var pathD = "M " + cx + " " + cy + " L " + x1 + " " + y1 + " A " + r + " " + r + " 0 " + largeArc + " 1 " + x2 + " " + y2 + " Z";
+        
+        svgParts.push('<path d="' + pathD + '" fill="' + c.bg + '" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" />');
+        
+        var icon = "";
+        if (isWon) icon = '<i class="lk">✅</i>';
+        else if (isGlobLck) icon = '<i class="lk" style="color:#ff9e9e">❌</i>';
+        
+        var dimClass = (isWon || isGlobLck || isEmpty) ? 'dim' : '';
+        
+        html += '<div class="lb" style="transform:rotate(' + (i*ARC + ARC/2) + 'deg)">' +
+                icon +
+                '<span class="' + dimClass + '" style="color:' + c.fg + '">' + p.l + '</span></div>';
+      }
+      
+      rotor.innerHTML = '<svg viewBox="0 0 100 100">' + svgParts.join('') + '</svg>' + html;
+    }
+    build();
+
+    var fw = document.getElementById("fw");
+    for (var bi = 0; bi < 10; bi++) {
+      var b = document.createElement("div"), s = 8 + Math.random()*26;
+      b.className = "bub";
+      b.style.cssText = "width:"+s+"px;height:"+s+"px;left:"+(Math.random()*96)+"%;animation-duration:"+(9+Math.random()*10)+"s;animation-delay:"+(-Math.random()*14)+"s";
+      fw.appendChild(b);
+    }
+
+    function upd() {
+      if (MAX_SPINS === 0) hint.textContent = "Попыток нет. Загляни в бота 🙌";
+      else if (spins >= MAX_SPINS) hint.textContent = "Попытки закончились. Забери призы!";
+      else hint.textContent = "Осталось попыток: " + (MAX_SPINS - spins);
+      
+      btn.disabled = busy || MAX_SPINS === 0 || spins >= MAX_SPINS;
+      
+      if (won.length) {
+        var names = [];
+        for (var k = 0; k < won.length; k++) names.push((k+1) + ". " + P[won[k]].full);
+        $("fwList").innerHTML = names.join("<br>");
+        $("fwSend").style.display = "block";
+        $("fwSend").textContent = "🎁 Забрать призы (" + won.length + ")";
+      }
+    }
+    upd();
+
+    function pick() {
+      var pool = [], total = 0, k;
+      
+      var discountWon = false;
+      for (var w = 0; w < won.length; w++) {
+        if (P[won[w]].tier === 4) discountWon = true;
+      }
+
+      for (k = 0; k < P.length; k++) {
+        if (won.indexOf(k) >= 0) continue;
+        if (globalLocked.indexOf(k) >= 0) continue;
+        if (P[k].weight <= 0) continue;
+        if (P[k].tier === 4 && discountWon) continue;
+        
+        if (FIRST_IS_COMMON && spins === 0 && (P[k].tier === 4 || P[k].tier === 5)) continue;
+        
+        pool.push(k); total += P[k].weight;
+      }
+      if (!pool.length) return -1;
+      var r = Math.random() * total;
+      for (k = 0; k < pool.length; k++) {
+        r -= P[pool[k]].weight;
+        if (r < 0) return pool[k];
+      }
+      return pool[0];
+    }
+
+    btn.addEventListener("click", function () {
+      if (busy || MAX_SPINS === 0 || spins >= MAX_SPINS) return;
+      var win = pick();
+      if (win < 0) { hint.textContent = "Все призы уже твои! Забери их 🎁"; return; }
+
+      busy = true; btn.disabled = true;
+      hint.textContent = "Крутим…";
+
+      var center = ORDER.indexOf(win) * ARC + ARC/2;
+      var jitter = (Math.random() - .5) * ARC * .5;
+      var cur = ((rotation % 360) + 360) % 360;
+      var need = (((360 - (center + jitter)) - cur) % 360 + 360) % 360;
+
+      rotation += (6 + Math.floor(Math.random()*3)) * 360 + need;
+      rotor.style.transform = "rotate(" + rotation + "deg)";
+
+      var tick = setInterval(function () {
+        if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {} }
+      }, 220);
+
+      setTimeout(function () {
+        clearInterval(tick);
+        spins++;
+        
+        if (P[win].tier !== 5) {
+          if (won.indexOf(win) < 0) won.push(win);
+        }
+        saveState();
+
+        rotor.style.transition = "none";
+        build();
+        rotor.style.transform = "rotate(" + rotation + "deg)";
+        void rotor.offsetHeight;
+        rotor.style.transition = "";
+
+        busy = false;
+        show(win);
+        upd();
+      }, 5700);
+    });
+
+    function show(k) {
+      var p = P[k];
+      if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {} }
+      
+      if (p.tier === 5) {
+        $("fwTitle").textContent = "Пусто! 😄";
+        $("fwPrize").textContent = "Сегодня не твой день";
+        $("fwText").textContent = "Но это не повод расстраиваться, у тебя ещё есть попытки!";
+      } else {
+        $("fwPrize").textContent = p.full;
+        $("fwTitle").textContent = (p.tier === 4) ? "Скидка!" : (p.tier === 3) ? "🎉 СУПЕРПРИЗ! 🎉" : (p.tier === 2) ? "Редкий приз!" : "Поздравляем!";
+        $("fwText").textContent = (spins < MAX_SPINS)
+          ? "У тебя ещё есть попытки! Крути дальше, а призы забери в конце."
+          : "Попытки закончились. Нажми «Забрать призы» под колесом.";
+      }
+      
+      $("fwClose").textContent = (spins < MAX_SPINS) ? "Крутить дальше" : "Дальше";
+      $("fwModal").style.display = "flex";
+    }
+
+    $("fwClose").addEventListener("click", function () { $("fwModal").style.display = "none"; });
+
+    $("fwSend").addEventListener("click", function () {
+      if (!won.length) return;
+      var link = "https://t.me/" + BOT + "?start=" + PREFIX + won.join("-");
+      
+      if (tg) {
+        if (typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(link);
+        } else {
+          window.location.href = link;
+        }
+        try { tg.close(); } catch (e) {}
+        setTimeout(function() { try { tg.close(); } catch (e) {} }, 100);
+      } else {
+        window.location.href = link;
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</div>
